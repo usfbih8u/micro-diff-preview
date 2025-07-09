@@ -90,12 +90,20 @@ function DiffPreview(bp, _)
     if lineStatus == 3 then hunkBegin = hunkBegin - 1 end
     log("hunk_begin", hunkBegin)
 
+    -- resolve symlinks
+    local realPath, err = shell.RunCommand("realpath " .. absPath)
+    if err then
+        Error("could not get the realpath for '%s', %s", absPath, tostring(err))
+        return
+    end
+
     -- Get the diff for the file (HEAD)
-    local diff, err = shell.RunCommand(
-        ("git -C %s diff --unified=0 HEAD -- %s"):format(go_filepath.Dir(absPath), absPath)
+    local diff
+    diff, err = shell.RunCommand(
+        ("git -C %s diff --unified=0 HEAD -- %s"):format(go_filepath.Dir(realPath), realPath)
     )
     if err then
-        Error("could not get the diff for '%s', %s", absPath, tostring(err))
+        Error("could not get the diff for real path '%s', %s", realPath, tostring(err))
         return
     end
     if diff == "" then Error("diff is empty"); return end
