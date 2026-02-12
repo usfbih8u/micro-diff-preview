@@ -90,20 +90,24 @@ function DiffPreview(bp, _)
     if lineStatus == 3 then hunkBegin = hunkBegin - 1 end
     log("hunk_begin", hunkBegin)
 
-    -- resolve symlinks
-    local realPath, err = shell.RunCommand("realpath " .. absPath)
+    -- NOTE: `absPath` is always a regular file AND needs to be resolved always
+    local resolvedPath
+    resolvedPath, err = go_filepath.EvalSymlinks(absPath)
     if err then
-        Error("could not get the realpath for '%s', %s", absPath, tostring(err))
+        Error("could not evaluate symlinks for '%s': %s", absPath, err.Error())
         return
     end
+    assert(go_filepath.IsAbs(resolvedPath),
+        "`resolvedPath` should be absolute because it comes from an absolute path")
 
     -- Get the diff for the file (HEAD)
+    local gitDir = go_filepath.Dir(resolvedPath)
     local diff
     diff, err = shell.RunCommand(
-        ("git -C %s diff --unified=0 HEAD -- %s"):format(go_filepath.Dir(realPath), realPath)
+        ("git -C %s diff --unified=0 HEAD -- %s"):format(gitDir, resolvedPath)
     )
     if err then
-        Error("could not get the diff for real path '%s', %s", realPath, tostring(err))
+        Error("could not get the diff for '%s': %s", resolvedPath, err.Error())
         return
     end
     if diff == "" then Error("diff is empty"); return end
