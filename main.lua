@@ -54,13 +54,45 @@ local function Message(msg, ...)
     micro.InfoBar():Message(plugName .. ": " .. msg:format(unpack(arg)))
 end
 
----@type table
-local LineStatusStr = {
-    [0] = "Unchanged",
-    [1] = "Added",
-    [2] = "Modified",
-    [3] = "DeletedAbove"
-}
+---@class DiffStatus
+---@field string         fun(): string  # String value of DiffStatus.
+---@field value          fun(): integer # Integer value of DiffStatus.
+---@field isUnchanged    fun(): boolean # Whether is DSUnchanged or not.
+---@field isAdded        fun(): boolean # Whether is DSAdded or not.
+---@field isModified     fun(): boolean # Whether is DSModified or not.
+---@field isDeletedAbove fun(): boolean # Whether is DSDeletedAbove or not.
+
+---DiffStatus class constructor
+---@param status_value integer # A valid value for DiffStatus.
+---@return DiffStatus
+function newDiffStatus(status_value)
+    -- Possible values of DiffStatus (micro/internal/buffer/buffer.go):
+    local diffStatusStr = {
+        [0] = "DSUnchanged",
+        [1] = "DSAdded",
+        [2] = "DSModified",
+        [3] = "DSDeletedAbove"
+    }
+    assert(0 <= status_value and status_value <= 3, "Invalid value for DiffStatus")
+    local self = { value = status_value }
+
+    local string         = function () return diffStatusStr[self.value] end
+    local value          = function () return self.value end
+    local isUnchanged    = function () return self.value == 0 end
+    local isAdded        = function () return self.value == 1 end
+    local isModified     = function () return self.value == 2 end
+    local isDeletedAbove = function () return self.value == 3 end
+
+    ---@type DiffStatus
+    return {
+        isUnchanged = isUnchanged,
+        isAdded = isAdded,
+        isModified = isModified,
+        isDeletedAbove = isDeletedAbove,
+        value = value,
+        string = string,
+    }
+end
 
 ---Counts the number of times that `substr` appears in `str`.
 ---@param str string
@@ -85,23 +117,23 @@ function DiffPreview(bp, _)
     -- check the line consulted has changes
     local line = bp.Cursor.Loc.Y
     local lineEditor = line + 1 -- lines start at 0
-    local lineStatus = buf:DiffStatus(line)
-    if lineStatus == 0 then
+    local lineStatus = newDiffStatus(buf:DiffStatus(line))
+    if lineStatus:isUnchanged() then
         Message("no change in line %d", lineEditor)
         return
     end
-    Message("line %d: %s", lineEditor, LineStatusStr[lineStatus])
+    Message("line %d: %s", lineEditor, lineStatus:string())
 
     -- calculate the begin of the hunk
     local hunkBegin = 0
     for i = line - 1, 0, -1 do
-        if buf:DiffStatus(i) ~= lineStatus then
+        if buf:DiffStatus(i) ~= lineStatus:value() then
             hunkBegin = i + 1 -- previous line was the beginning of the hunk
             break
         end
     end
-    -- NOTE: If is 'DSDeletedAbove(3)' we need to get the line above!
-    if lineStatus == 3 then hunkBegin = hunkBegin - 1 end
+    -- NOTE: 'DSDeletedAbove' needs the line above!
+    if lineStatus:isDeletedAbove() then hunkBegin = hunkBegin - 1 end
     log("hunk_begin", hunkBegin)
 
     -- NOTE: `absPath` is always a regular file AND needs to be resolved always
@@ -134,7 +166,7 @@ function DiffPreview(bp, _)
     local regex = "@@ %-%d+,?%d* %+" .. tostring(hunkBegin + 1) -- +1 translate to editor lines
     local idx = diff:find(regex)
     if not idx then
-        Error("hunk not found at line %d", hunkBegin + 1)
+        Error("hunk not found at line %d, for %s", hunkBegin + 1, lineStatus:string())
         return
     end
 
