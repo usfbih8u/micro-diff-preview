@@ -32,6 +32,20 @@ function init()
     config.MakeCommand("diff-preview", DiffPreview, config.NoComplete)
 end
 
+---If the tooltip exists and is not closing, close it.
+---@param from string The name of the caller function.
+local function IfTooltipCloseIt(from)
+    log("IfTooltipCloseIt from: ", from)
+    if diffPreview and not diffPreview:IsClosing() then
+        diffPreview = diffPreview:Close()
+    end
+end
+
+--Needed if we are reloaded from another plugin.
+function deinit()
+    IfTooltipCloseIt("deinit")
+end
+
 local function Error(msg, ...)
     micro.InfoBar():Error(plugName .. ": " .. msg:format(unpack(arg)))
 end
@@ -167,15 +181,6 @@ end
 --      MICRO EVENT CALLBACKS
 -- NOTE: This has been copied from `gutter_message` with some changes.
 -------------------------------------------------------------------------------
-
----If the tooltip exists and is not closing, close it.
----@param from string The name of the caller function.
-local function IfTooltipCloseIt(from)
-    log("IfTooltipCloseIt from: ", from)
-    if diffPreview and not diffPreview:IsClosing() then
-        diffPreview = diffPreview:Close()
-    end
-end
 
 ---In case DiffPrevious is executed inside the tooltip we manually close the
 ---tooltip, go to the previous diff and execute the plugin again.
