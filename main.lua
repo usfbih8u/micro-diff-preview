@@ -191,7 +191,7 @@ function DiffPreview(bp, _)
     local padding = 6 --use an even number
     local x, y, w, h = TooltipModule.FitAroundLocation(
         bp, -bp.Cursor.Loc,
-        TooltipModule.Screen().Width - padding,
+        TooltipModule.Screen().Width() - padding,
         maxHeight + 2, --space for statusline, and the last newline removed in hunk
         false--[[respectBufferBounds]]
     )

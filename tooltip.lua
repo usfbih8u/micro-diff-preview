@@ -218,27 +218,43 @@ function Tooltip:IsOrigin(bp) return bp and bp == self.origin end
 ---@return boolean Returns true if bp is the tooltip; otherwise, returns false.
 function Tooltip:IsTooltip(bp) return bp and bp == self.bp end
 
----Returns the screen information **only** for the area where the BufPanes are created.
----@return { X: number, Y: number, Width: number, Height: number } Screen
+---@class Screen # Area of micro where the BufPane are created
+---
+---    +----------TABBAR-----------+ (1?)
+---    |       SCREENSIZE          |
+---    +--------STATUSLINE---------+ (1?)
+---    +----------INFOBAR----------+ (1?)
+---
+--- (1?) because not always are present. 'statusline' and 'infobar' can be
+---      deactivated and 'tabbar' does not appear if ther is only one tab.
+---
+---@field X      fun(): integer # Returns the X coordinate for the Micro Screen.
+---@field Y      fun(): integer # Returns the Y coordinate for the Micro Screen.
+---@field Width  fun(): integer # Returns the Width for the Micro Screen.
+---@field Height fun(): integer # Returns the Height for the Micro Screen.
+
+---Returns the screen size, **ONLY** for the zone where the BufPanes are created.
+---@return Screen
 local function Screen()
-    --[[
-    +----------TABBAR-----------+ (1?)
-    +       SCREENSIZE          +
-    +--------STATUSLINE---------+ (1?)
-    +----------INFOBAR----------+ (1?)
-    ]]
     local infoBarView = micro.InfoBar():GetView()
     assert(infoBarView)
     local tabWindowHeight = #micro.Tabs().List == 1 and 0 or 1
     local statuslineHeight = config.GetGlobalOption("statusline") == true and 1 or 0
     local infoBarHeight    = config.GetGlobalOption("infobar")    == true and 1 or 0
-
-    return {
-        X = infoBarView.X,
+    local self = {
+        X = infoBarView.X, -- I ignore the scrollbar!
         Y = tabWindowHeight,
         Width = infoBarView.Width,
         --                      +1 because the screen coordinates start at zero
         Height = infoBarView.Y + 1 - (tabWindowHeight + statuslineHeight + infoBarHeight)
+    }
+
+    ---@type Screen
+    return {
+        X      = function () return self.X      end,
+        Y      = function () return self.Y      end,
+        Width  = function () return self.Width  end,
+        Height = function () return self.Height end,
     }
 end
 
@@ -292,7 +308,7 @@ local function FitAroundLocation(bp, loc, maxWidth, maxHeight, respectBufferBoun
     if respectBufferBounds then
         leftLimit, rightLimit = bufView.X, bufView.X + bufView.Width
     else
-        leftLimit, rightLimit = 0, screen.Width
+        leftLimit, rightLimit = 0, screen.Width()
     end
     log("leftLimit", leftLimit, "rightLimit", rightLimit)
 
@@ -317,7 +333,7 @@ local function FitAroundLocation(bp, loc, maxWidth, maxHeight, respectBufferBoun
     if respectBufferBounds then
         topLimit, bottomLimit = bufView.Y, bufView.Y + bufView.Height
 	else
-        topLimit, bottomLimit = screen.Y, screen.Height
+        topLimit, bottomLimit = screen.Y(), screen.Height()
     end
     log("topLimit", topLimit, "bottomLimit", bottomLimit)
 
