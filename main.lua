@@ -331,7 +331,7 @@ end
 -- between calls.
 function pre(_) IfTooltipCloseIt("pre") end
 
-function preMousePress(_)
+function preMousePress(_, _)
     if diffPreview and not diffPreview:IsClosing() then
         diffPreview = diffPreview:Close()
         return false
@@ -339,7 +339,7 @@ function preMousePress(_)
     return true
 end
 
-function preMouseMultiCursor(_)
+function preMouseMultiCursor(_, _)
     if diffPreview and not diffPreview:IsClosing() then
         diffPreview = diffPreview:Close()
         return false
