@@ -6,6 +6,13 @@
         "Tags": ["git", "diff", "tooltip"],
         "Versions": [
             {
+                "Version": "0.0.4",
+                "Url": "https://github.com/usfbih8u/micro-diff-preview/archive/0.0.4.zip",
+                "Require": {
+                    "micro": ">=2.0.15"
+                }
+            },
+            {
                 "Version": "0.0.3",
                 "Url": "https://github.com/usfbih8u/micro-diff-preview/archive/0.0.3.zip",
                 "Require": {
