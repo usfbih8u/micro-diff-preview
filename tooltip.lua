@@ -62,6 +62,17 @@ local function GetSplitIndex(bp)
     return bp:Tab():GetPane(bp:ID())
 end
 
+---Returns the last Pane in the `tab`.
+---**NOTE**: This function is only used at tooltip creation so we do not have
+---to care about the tooltip.
+---@param tab Tab # Tab where the tooltip will be created.
+---@return BufPane # The last BufPane in the `tab`
+local function GetLastPaneInTab(tab)
+    assert(tab)
+    local panes = tab.Panes
+    return panes[#panes]
+end
+
 ---Takes a snapshot of the panes' view opened in a tab, ignoring the tooltip.
 ---@param tab Tab Tab from which to extract the pane views.
 ---@param tooltipIdx integer|nil The split index for the tooltip.
@@ -119,10 +130,16 @@ function Tooltip.new(name, content, x, y, width, height, opts)
     self.origin = micro.CurPane()
     self.bp = nil
 
-    local snapshot = TabLayoutSnapshot(self.origin:Tab(), nil)
+    local tab = self.origin:Tab()
+    local snapshot = TabLayoutSnapshot(tab, nil)
 
     local buf = SetTooltipBuffer(content, name, opts)
-    self.origin:HSplitIndex(buf, true)
+    -- In v2.0.14, new panes were appended to the pane list. In v2.0.15, they're
+    -- inserted at a specific index instead—after the parent pane. To keep the
+    -- tooltip on top of all other panes it must be the last pane in the tab.
+    -- Now we split from the last pane in the tab instead of the 'origin' so the
+    -- tooltip will be the last one.
+    GetLastPaneInTab(tab):HSplitIndex(buf, true)
     self.bp = micro.CurPane()
     self.bp:Resize(width, height)
     self:DrawAt(x, y)
