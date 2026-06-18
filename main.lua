@@ -67,21 +67,24 @@ end
 ---@return DiffStatus
 function newDiffStatus(status_value)
     -- Possible values of DiffStatus (micro/internal/buffer/buffer.go):
-    local diffStatusStr = {
-        [0] = "DSUnchanged",
-        [1] = "DSAdded",
-        [2] = "DSModified",
-        [3] = "DSDeletedAbove"
+    local DiffStatus = { Unchanged = 0, Added = 1, Modified = 2, DeletedAbove = 3 }
+    local DiffStatusStr = {
+        [DiffStatus.Unchanged] = "DSUnchanged",
+        [DiffStatus.Added]     = "DSAdded",
+        [DiffStatus.Modified]  = "DSModified",
+        [DiffStatus.DeletedAbove] = "DSDeletedAbove",
     }
-    assert(0 <= status_value and status_value <= 3, "Invalid value for DiffStatus")
+
+    assert(DiffStatus.Unchanged <= status_value and status_value <= DiffStatus.DeletedAbove,
+           "Invalid value for DiffStatus")
     local self = { value = status_value }
 
-    local string         = function () return diffStatusStr[self.value] end
+    local string         = function () return DiffStatusStr[self.value] end
     local value          = function () return self.value end
-    local isUnchanged    = function () return self.value == 0 end
-    local isAdded        = function () return self.value == 1 end
-    local isModified     = function () return self.value == 2 end
-    local isDeletedAbove = function () return self.value == 3 end
+    local isUnchanged    = function () return self.value == DiffStatus.Unchanged    end
+    local isAdded        = function () return self.value == DiffStatus.Added        end
+    local isModified     = function () return self.value == DiffStatus.Modified     end
+    local isDeletedAbove = function () return self.value == DiffStatus.DeletedAbove end
 
     ---@type DiffStatus
     return {
