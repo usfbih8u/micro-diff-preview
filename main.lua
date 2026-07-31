@@ -155,7 +155,7 @@ function DiffPreview(bp, _)
         ("git -C %s diff --unified=0 HEAD -- %s"):format(gitDir, resolvedPath)
     )
     if err then
-        Error("could not get the diff for '%s': %s", resolvedPath, err.Error())
+        Error("could not get the diff for '%s': %s", resolvedPath, err:Error())
         return
     end
     if diff == "" then Error("diff is empty"); return end
