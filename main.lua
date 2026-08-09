@@ -137,8 +137,7 @@ function DiffPreview(bp, _)
     log("hunk_begin", hunkBegin)
 
     -- NOTE: `absPath` is always a regular file AND needs to be resolved always
-    local resolvedPath
-    resolvedPath, err = go_filepath.EvalSymlinks(absPath)
+    local resolvedPath, err = go_filepath.EvalSymlinks(absPath)
     if err then
         Error("could not evaluate symlinks for '%s': %s", absPath, err.Error())
         return
