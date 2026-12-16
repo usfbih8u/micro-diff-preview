@@ -151,8 +151,10 @@ function DiffPreview(bp, _)
     -- Get the diff for the file (HEAD)
     local gitDir = go_filepath.Dir(resolvedPath)
     local diff
-    diff, err = shell.RunCommand(
-        ("git -C %s diff --unified=0 HEAD -- %s"):format(gitDir, resolvedPath)
+    -- NOTE: `RunCommand` splits its string with shellquote, so pass each
+    -- argument separately.
+    diff, err = shell.ExecCommand(
+        "git", "-C", gitDir, "diff", "--unified=0", "HEAD", "--", resolvedPath
     )
     if err then
         Error("could not get the diff for '%s': %s", resolvedPath, err:Error())
