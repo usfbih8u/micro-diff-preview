@@ -142,7 +142,7 @@ function DiffPreview(bp, _)
     -- NOTE: `absPath` is always a regular file AND needs to be resolved always
     local resolvedPath, err = go_filepath.EvalSymlinks(absPath)
     if err then
-        Error("could not evaluate symlinks for '%s': %s", absPath, err.Error())
+        Error("could not evaluate symlinks for '%s': %s", absPath, err:Error())
         return
     end
     assert(go_filepath.IsAbs(resolvedPath),
